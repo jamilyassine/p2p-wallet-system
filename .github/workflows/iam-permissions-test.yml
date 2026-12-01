@@ -1,7 +1,11 @@
 name: IAM Permissions Test
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - develop
+    paths:
+      - .github/workflows/iam-permissions-test.yml
 
 permissions:
   id-token: write
