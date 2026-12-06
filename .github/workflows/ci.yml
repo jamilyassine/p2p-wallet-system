@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: uat-deployment
+  cancel-in-progress: false
+
 jobs:
   backend:
     name: Backend tests
