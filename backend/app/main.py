@@ -1,7 +1,11 @@
-from fastapi import FastAPI
+import logging
+import time
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.db.init_db
+
+from app.core.logging_config import configure_logging
 
 from app.api.health import router as health_router
 from app.api.transfers import router as transfers_router
@@ -14,7 +18,27 @@ from app.api.funding import router as funding_router
 from app.api.reconciliation import router as reconciliation_router
 
 
+configure_logging()
+
 app = FastAPI()
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
+
+    logging.getLogger("app.requests").info(
+        "HTTP request",
+        extra={
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": response.status_code,
+            "duration_ms": duration_ms,
+        },
+    )
+    return response
 
 register_exception_handlers(app)
 

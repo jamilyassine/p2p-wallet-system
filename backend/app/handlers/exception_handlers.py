@@ -1,3 +1,4 @@
+import logging
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -14,6 +15,23 @@ from app.exceptions import (
 
 
 def register_exception_handlers(app: FastAPI) -> None:
+
+    @app.exception_handler(Exception)
+    async def unexpected_exception_handler(
+        request: Request,
+        exc: Exception,
+    ):
+        logging.getLogger("app.errors").exception(
+            "Unhandled application exception",
+            extra={
+                "method": request.method,
+                "path": request.url.path,
+            },
+        )
+        return JSONResponse(
+            status_code=500,
+            content={"error": "Internal server error"},
+        )
 
     @app.exception_handler(UserNotFoundException)
     async def user_not_found_handler(
