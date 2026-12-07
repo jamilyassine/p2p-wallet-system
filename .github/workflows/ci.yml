@@ -186,7 +186,8 @@ jobs:
                 "set -e",
                 ("aws ecr get-login-password --region " + $region + " | sudo docker login --username AWS --password-stdin " + $registry),
                 ("sudo env IMAGE_TAG=" + $tag + " docker compose -f /home/ec2-user/p2p-wallet-system/docker-compose.uat.yml pull"),
-                ("sudo env IMAGE_TAG=" + $tag + " docker compose -f /home/ec2-user/p2p-wallet-system/docker-compose.uat.yml up -d --remove-orphans")
+                ("sudo env IMAGE_TAG=" + $tag + " docker compose -f /home/ec2-user/p2p-wallet-system/docker-compose.uat.yml up -d --remove-orphans"),
+                "for attempt in $(seq 1 12); do if curl -fsS http://localhost:8000/health; then exit 0; fi; sleep 5; done; echo 'Backend health check failed'; exit 1"
               ]
             }')
 
